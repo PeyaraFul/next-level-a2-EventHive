@@ -1,15 +1,15 @@
-import express from "express";
-const app = express()
-
-
+import app from './app';
 import config from './config/index';
+import { initDB } from './db';
 
 
 
-app.get('/', (req, res) => {
-  res.send('Hello World!')
+const main =async () => {
+  await initDB();
+  app.listen(config.PORT, () => {
+  console.log(`Event Hive listening on port ${config.PORT}`)
 })
+};
 
-app.listen(config.PORT, () => {
-  console.log(`Example app listening on port ${config.PORT}`)
-})
+main();
+

@@ -27,9 +27,9 @@ export const initDB = async () => {
       date TIMESTAMP DEFAULT NOW(),
       location VARCHAR(100) NOT NULL,
       total_seats INTEGER NOT NULL CHECK (total_seats >= 0) ,
-      available_seats INTEGER NOT NULL CHECK (available_seats >= 0 AND available_seats <= total_seats),
+      available_seats INTEGER,
       price NUMERIC(10, 2) NOT NULL CHECK (price >= 0),
-      organizer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      organizer_id INTEGER NOT NULL,
       created_at TIMESTAMP DEFAULT NOW(),
       updated_at TIMESTAMP DEFAULT NOW()
 )`);

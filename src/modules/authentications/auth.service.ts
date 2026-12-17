@@ -1,11 +1,16 @@
+import bcrypt from "bcryptjs";
 import { pool } from "../../db";
 
 const createUserIntoDB =async(payload: any) =>{
     const { name, email, password, role } = payload;
-    console.log("payload", payload) ;
-await pool.query(`
-    INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4)
-    `,[name, email, password, role])
+    const hassPassword = await bcrypt.hash(password, 10);
+    // console.log("hassPassword", hassPassword) ;
+const result = await pool.query(`
+    INSERT INTO users (name, email, password, role) VALUES ($1, $2, $3, $4) RETURNING *
+    `,[name, email, hassPassword, role? role : "attendee"]);
+//   console.log("result", result.rows[0]) ;
+    delete result.rows[0].password ;
+    return result;
 }
 
 

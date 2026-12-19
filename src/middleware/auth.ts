@@ -2,7 +2,9 @@ import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { pool } from "../db";
 
-export const auth = (roles: any) => {
+
+
+export const auth = (...roles: any) => {
  return async (req: Request, res: Response, next: NextFunction) =>{
      
 
@@ -33,10 +35,11 @@ try {
     }
     
     req.user = decode ;
-    if(roles.length && !roles.includeds(existUser.rows[0].role) ){
+    if(roles.length && !roles.includes(existUser.rows[0].role) ){
         return res.status(401).json({
-          message: "Unauthorised!",
-          success: false,
+         success: false,
+         message: "Unauthorised!",
+         
         });
     }
 

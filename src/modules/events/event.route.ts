@@ -4,6 +4,6 @@ import { auth } from "../../middleware/auth";
 
 const router = Router()
 
-router.post("/", auth(), eventController.createEvent) ;
+router.post("/", auth("organizer", "user"), eventController.createEvent) ;
 
 export const eventRouter = router ;

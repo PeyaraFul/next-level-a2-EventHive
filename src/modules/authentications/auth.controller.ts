@@ -28,10 +28,10 @@ const login = async (req: Request, res: Response) => {
             message: "User login successfully",
             data: result
         });
-    } catch (error) {
+    } catch (error:any) {
         res.status(400).json({
             success: false,
-            message: "Failed to login user",
+            message: error?.message,
             data: null
         });
     }

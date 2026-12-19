@@ -13,9 +13,20 @@ export const auth = (...roles: any) => {
     // check if the users exist
     // if the user is active
 try {
-    const token = req.headers.authorization;
+    const authHeaders = req.headers.authorization;
     // console.log(req.headers.authorization)
-    if(!token) throw new Error("Unauthorized");
+    if(!authHeaders){
+   return res.status(401).json({
+    success: false,
+    masseage: "Invalid Token!"
+   })
+    } 
+    let token: string = '';
+    if(authHeaders?.startsWith("Bearer ")){
+        token = authHeaders.split(' ')[1]
+    } else {
+        token = authHeaders ;
+    } 
     
      const decode = jwt.verify(
         token as string,

@@ -1,11 +1,45 @@
 import { NextFunction, Request, Response } from "express";
+import jwt, { JwtPayload } from 'jsonwebtoken';
+import { pool } from "../db";
 
-export const auth = () => {
+export const auth = (roles: any) => {
  return async (req: Request, res: Response, next: NextFunction) =>{
+     
+
+    // check if the token exist
+    // verify token
+    // check if the users exist
+    // if the user is active
 try {
     const token = req.headers.authorization;
+    // console.log(req.headers.authorization)
     if(!token) throw new Error("Unauthorized");
     
+     const decode = jwt.verify(
+        token as string,
+        "kdfdjf",
+      ) as JwtPayload;
+
+    console.log(decode.email);
+
+    const existUser = await pool.query(
+        `
+        SELECT * FROM users WHERE email=$1
+        `, [decode.email]
+    )
+    // console.log(existUser)
+    if(existUser.rowCount === 0){
+        throw new Error ("Invalid Creadintial")
+    }
+    
+    req.user = decode ;
+    if(roles.length && !roles.includeds(existUser.rows[0].role) ){
+        return res.status(401).json({
+          message: "Unauthorised!",
+          success: false,
+        });
+    }
+
 
     // console.log("token", token) ;
 } catch (error:any) {

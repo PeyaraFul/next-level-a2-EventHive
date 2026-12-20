@@ -1,6 +1,7 @@
 import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { pool } from "../db";
+import config from "../config";
 
 
 
@@ -18,7 +19,7 @@ try {
     if(!authHeaders){
    return res.status(401).json({
     success: false,
-    masseage: "Invalid Token!"
+    masseage: "unauthorized"
    })
     } 
     let token: string = '';
@@ -30,10 +31,10 @@ try {
     
      const decode = jwt.verify(
         token as string,
-        "kdfdjf",
+        `${config.JWT_SECRET}`,
       ) as JwtPayload;
 
-    console.log(decode.email);
+    // console.log(decode.email);
 
     const existUser = await pool.query(
         `

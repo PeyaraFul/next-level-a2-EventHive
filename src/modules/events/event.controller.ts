@@ -1,10 +1,11 @@
 import { Request, Response } from "express";
 import { eventService } from "./event.service";
+import { join } from "node:path";
 
 const  createEvent = async (req: Request, res: Response) => {
     try {
         // console.log("req.body", req.body) ;
-        console.log("req.params", req.params) ;
+        // console.log("req.params", req.params) ;
         const result =await eventService.createEvent(req.body); 
         // console.log("req.body", result) ;
         res.status(201).json({
@@ -13,7 +14,7 @@ const  createEvent = async (req: Request, res: Response) => {
             data: result.rows[0] 
         })
     } catch (error: any) {
-        console.error("Error creating event:", error);
+        // console.error("Error creating event:", error);
         res.status(500).json({
             success: false,
             message: error?.message
@@ -21,6 +22,43 @@ const  createEvent = async (req: Request, res: Response) => {
     }
 }
 
+const getAllEvent = async (req:Request, res:Response) =>{
+    try {
+        
+        const result = await eventService.getAllevent()
+        res.status(200).json({
+            success: true,
+            message: "Events retrieved successfully",
+            data: result.rows
+        })
+        
+    } catch (error: any) {
+        res.status(500).json({
+            success: false,
+            message: error?.message
+        })
+        
+    }
+}
+
+const getSingleEvent = async(req:Request, res: Response) =>{
+    try {
+        const result = await eventService.getSingleEvent(req.params)
+      res.status(200).json({
+            success: true,
+            message: "Event retrieved successfully",
+            data: result.rows
+        })
+    } catch (error: any) {
+      res.status(500).json({
+            success: false,
+            message: error?.message
+        })
+    }
+}
+
 export const eventController = { 
-    createEvent 
+    createEvent,
+    getAllEvent,
+    getSingleEvent
 } ;

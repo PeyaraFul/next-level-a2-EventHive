@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import { pool } from "../../db";
 import jwt from "jsonwebtoken";
+import config from "../../config";
 
 const createUserIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
@@ -29,27 +30,25 @@ const loginUserIntoDB = async (payload: any) => {
     `,
     [email],
   );
-  if(user.rowCount === 0) {
+  if (user.rowCount === 0) {
     throw new Error("User not found");
   }
   // console.log(user.rows[0].password) ;
-  const passwordMatch = await bcrypt.compare(password, user.rows[0].password ); 
-  if(!passwordMatch){
-    throw new Error("Wrong entry")
+  const passwordMatch = await bcrypt.compare(password, user.rows[0].password);
+  if (!passwordMatch) {
+    throw new Error("Wrong entry");
   }
 
   const jwtPayload = {
     id: user.rows[0].id,
-    name: user.rows[0].name,
-    email: user.rows[0].email,
     role: user.rows[0].role,
-
-  }
-  const accessToken = jwt.sign(jwtPayload, "kdfdjf", {expiresIn: "1h"}) 
-  delete user.rows[0].password ;
+  };
+  const accessToken = jwt.sign(jwtPayload, config.JWT_SECRET, {
+    expiresIn: config.JWT_EXPIRES_IN
+  });
+  delete user.rows[0].password;
   // console.log("result", user) ;
-  return { accessToken, user: user.rows[0]};
-
+  return { accessToken, user: user.rows[0] };
 };
 
 export const authService = {

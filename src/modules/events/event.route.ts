@@ -7,5 +7,6 @@ const router = Router()
 router.post("/", auth("organizer"), eventController.createEvent) ;
 router.get("/", eventController.getAllEvent) ;
 router.get("/:id", eventController.getSingleEvent) ;
+router.patch("/:id", eventController.updateEvent) ;
 
 export const eventRouter = router ;

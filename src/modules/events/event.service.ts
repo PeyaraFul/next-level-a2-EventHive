@@ -61,9 +61,18 @@ const updateEvent = async(payload:JwtPayload, id:string) =>{
         return result ;
 }
 
+
+const deleteEvent = async(id: string) =>{
+    const result = await pool.query(`
+        DELETE FROM events WHERE id=$1 RETURNING *
+        `, [id])
+    return result ;
+}
+
 export const eventService = {
     createEvent,
     getAllevent,
     getSingleEvent,
-    updateEvent
+    updateEvent,
+    deleteEvent
 }

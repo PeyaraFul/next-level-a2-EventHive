@@ -5,6 +5,9 @@ import config from "../../config";
 
 const createUserIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
+  if(role !== "attendee" && role !== "organizer"){
+      throw  new Error(" 400: Unexpected role")
+  }
   const hassPassword = await bcrypt.hash(password, 10);
   // console.log("hassPassword", hassPassword) ;
   const result = await pool.query(

@@ -71,12 +71,50 @@ const result = await pool.query(
 );
 
 return result.rows;
-
-
-
+} ;
+const deleteBooking = async (bookingId: string, userId: string) => {
+    const bookingExists = await pool.query(
+      `
+      SELECT * FROM bookings WHERE id = $1 
+        `,
+      [bookingId]
+    );    
+    if (bookingExists.rowCount === 0) {
+        throw new Error("404 Not Found");
+       
+    } 
     
-}
+    if (bookingExists.rows[0].attendee_id !== parseInt(userId)) {
+        throw new Error("403 Forbidden");
+    }
+    if (bookingExists.rows[0].status !== "confirmed") {
+        throw new Error("409 Conflict: Only confirmed bookings can be canceled");
+    }
+    if (new Date(bookingExists.rows[0].created_at).getTime() + 24 * 60 * 60 * 1000 < new Date().getTime()) {
+        throw new Error("400 Bad Request: Booking can only be canceled within 24 hours of creation");
+    }
+
+    await pool.query(`
+        UPDATE bookings SET status = 'canceled' WHERE id = $1
+    `, [bookingId]  );
+     await pool.query(
+      `
+      UPDATE events SET available_seats = available_seats + $1 WHERE id = $2
+      `,
+      [bookingExists.rows[0].tickets_booked, bookingExists.rows[0].event_id]
+    );
+    const result = await pool.query(
+      `
+      DELETE FROM bookings WHERE id = $1 AND attendee_id = $2 RETURNING *
+      `,
+      [bookingId, userId]
+    );
+    
+   
+    return result;  
+};
 export const bookingService = {
     createBooking,
     getUserBookings,
+    deleteBooking,
 };

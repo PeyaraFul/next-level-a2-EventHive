@@ -34,19 +34,21 @@ try {
         `${config.JWT_SECRET}`,
       ) as JwtPayload;
 
-    // console.log(decode.email);
+    // console.log(decode.role);
+    // console.log(decode);
 
     const existUser = await pool.query(
         `
         SELECT * FROM users WHERE email=$1
         `, [decode.email]
     )
-    // console.log(existUser)
+    console.log(existUser)
     if(existUser.rowCount === 0){
         throw new Error ("Invalid Creadintial")
     }
     
-    req.user = decode ;
+    
+    req.user  = decode ;
     if(roles.length && !roles.includes(existUser.rows[0].role) ){
         return res.status(401).json({
          success: false,

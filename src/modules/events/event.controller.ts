@@ -5,8 +5,8 @@ import { join } from "node:path";
 const  createEvent = async (req: Request, res: Response) => {
     try {
         // console.log("req.body", req.body) ;
-        // console.log("req.params", req.params) ;
-        const result =await eventService.createEvent(req.body); 
+    const userId = req.user?.id;
+        const result =await eventService.createEvent(req.body, userId as string) ; 
         // console.log("req.body", result) ;
         res.status(201).json({
             success: true,

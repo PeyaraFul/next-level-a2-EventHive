@@ -1,11 +1,11 @@
 import { pool } from "../../db";
 import { JwtPayload } from 'jsonwebtoken';
 
-const createEvent = async (payload: any) => {
-const {id, title, description, category, date, location, total_seats, organizer_id, price} = payload;
+const createEvent = async (payload: any, userId: string) => {
+const {title, description, category, date, location, total_seats, organizer_id, price} = payload;
 const result = await pool.query(`
     INSERT INTO events (title, description, category, date, location, organizer_id, total_seats, price) VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *
-    `,[ title, description, category, date, location, organizer_id, total_seats, price])
+    `,[ title, description, category, date, location, userId, total_seats, price])
 return result;
 }
 
@@ -32,7 +32,7 @@ const getSingleEvent = async(payload:JwtPayload) =>{
 }
 
 const updateEvent = async(payload:JwtPayload, id:string) =>{
-    console.log(payload)
+    // console.log(payload)
     // "title": "TypeScript Advanced Architecture",
     //         "description": "Deep dive into enterprise TS patterns and modular design.",
     //         "category": "tech",

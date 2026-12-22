@@ -57,9 +57,7 @@ await pool.query(`
       updated_at TIMESTAMP DEFAULT NOW()
 )
 `);
-await pool.query(`
-updated_at
-  `);
+
     console.log("DB connected");
   } catch (error: any) {
     console.error("Error creating tables", error);

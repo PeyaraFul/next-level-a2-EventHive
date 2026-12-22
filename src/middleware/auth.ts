@@ -42,7 +42,7 @@ try {
         SELECT * FROM users WHERE email=$1
         `, [decode.email]
     )
-    console.log(existUser)
+    // console.log(existUser)
     if(existUser.rowCount === 0){
         throw new Error ("Invalid Creadintial")
     }

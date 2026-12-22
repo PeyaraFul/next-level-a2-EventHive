@@ -5,7 +5,7 @@ import { auth } from "../../middleware/auth";
 const router = Router()
 
 router.post("/",  auth("organizer", "attendee"), bookingController.createBooking) ;
-router.get("/", bookingController.getUserBookings) ;
+router.get("/", auth("organizer", "attendee"), bookingController.getUserBookings) ;
 // router.get("/:id", bookingController.getSingleBooking) ;
 // router.patch("/:id", bookingController.updateBooking) ;
 // router.delete("/:id", bookingController.deleteBooking) ;

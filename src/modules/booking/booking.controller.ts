@@ -1,6 +1,5 @@
 import { Request, Response } from "express";
 import { bookingService } from "./booking.service";
-import { JwtPayload } from 'jsonwebtoken';
 
 const createBooking = async (req: Request, res: Response) => {
   try {
@@ -26,11 +25,13 @@ const createBooking = async (req: Request, res: Response) => {
 const getUserBookings = async (req: Request, res: Response) => {
     try {
         const userId = req.user?.id;
-        // const result = await bookingService.getUserBookings(userId as string);
+
+        // console.log("userId", userId);
+        const result = await bookingService.getUserBookings(userId as string);
         res.status(200).json({
             success: true,
             message: "User bookings retrieved successfully",
-            // data: result.rows,
+            data: result,
         });
     } catch (error: any) {
         res.status(500).json({

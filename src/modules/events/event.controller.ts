@@ -60,9 +60,9 @@ const getSingleEvent = async(req:Request, res: Response) =>{
 const updateEvent = async(req:Request, res: Response) =>{
     try {
 
-        const {id} = req.params ;
-        // console.log(req.body)
-        const result = await eventService.updateEvent(req.body, id as string)
+        const eventId = req.params.id ;
+        // console.log(eventId)
+        const result = await eventService.updateEvent(req.body, eventId as string)
       res.status(200).json({
             success: true,
             message: "Event update successfully",
@@ -79,12 +79,13 @@ const updateEvent = async(req:Request, res: Response) =>{
 const deleteEvent = async(req:Request, res: Response) =>{
     try {
 
-        const {id} = req.params ;
+        const eventId = req.params.id ;
         // console.log(req.body)
-        const result = await eventService.deleteEvent(id as string)
+     await eventService.deleteEvent(eventId as string)
       res.status(200).json({
             success: true,
             message: "Event deleted successfully",
+            data: null 
         })
     } catch (error: any) {
       res.status(500).json({

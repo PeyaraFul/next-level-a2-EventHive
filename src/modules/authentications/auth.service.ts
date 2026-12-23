@@ -8,6 +8,12 @@ const createUserIntoDB = async (payload: any) => {
   if(role !== "attendee" && role !== "organizer"){
       throw  new Error(" 400: Unexpected role")
   }
+
+  const emailExist = await pool.query(`
+    SELECT * FROM users WHERE email=$1`, [email])
+    if(emailExist.rowCount !==0){
+      throw new Error("Email already registered!")
+    }
   const hassPassword = await bcrypt.hash(password, 10);
   // console.log("hassPassword", hassPassword) ;
   const result = await pool.query(
@@ -39,7 +45,7 @@ const loginUserIntoDB = async (payload: any) => {
   // console.log(user.rows[0].password) ;
   const passwordMatch = await bcrypt.compare(password, user.rows[0].password);
   if (!passwordMatch) {
-    throw new Error("Wrong entry");
+    throw new Error("400: invalid email or password");
   }
 
   const jwtPayload = {
@@ -47,12 +53,15 @@ const loginUserIntoDB = async (payload: any) => {
     role: user.rows[0].role,
     email: user.rows[0].email,
   };
-  const accessToken = jwt.sign(jwtPayload, config.JWT_SECRET, {
+  const token = jwt.sign(jwtPayload, config.JWT_SECRET, {
     expiresIn: config.JWT_EXPIRES_IN
   });
   delete user.rows[0].password;
+  delete user.rows[0].created_at;
+  delete user.rows[0].updated_at;
+  
   // console.log("result", user) ;
-  return { accessToken, user: user.rows[0] };
+  return { token: token, user: user.rows[0] };
 };
 
 export const authService = {

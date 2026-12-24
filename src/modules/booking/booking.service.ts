@@ -1,4 +1,7 @@
 import { pool } from "../../db";
+import AppError from "../../errors/App.Error";
+
+
 
 const createBooking = async (payload: any, userId: string) => {
   const { event_id, tickets_booked } = payload;
@@ -16,21 +19,21 @@ const createBooking = async (payload: any, userId: string) => {
     [event_id],
   );
   if (eventExists.rowCount === 0) {
-    throw new Error("404 Not Found");
+    throw new AppError(404,"Not Found");
   }
   const eventOrganizerId = eventExists.rows[0].organizer_id;
   if (eventOrganizerId === parseInt(userId)) {
-    throw new Error("403 Forbidden: Organizers cannot book their own events");
+    throw new AppError(403, "Organizers cannot book their own events", );
   }
   if (new Date(eventExists.rows[0].date) < new Date()) {
-    throw new Error("400 Bad Request: Event date has already passed");
+    throw new AppError(400,"Event date has already passed");
   }
   // console.log("eventOrganizerId", eventOrganizerId);
   // console.log(eventExists.rows[0])
 
   const totalPrice = eventExists.rows[0].price * tickets_booked;
   if (eventExists.rows[0].available_seats < tickets_booked) {
-    throw new Error("400 Bad Request: Insufficient seats");
+    throw new AppError(400,"Insufficient seats");
   }
   const result = await pool.query(
     `
@@ -90,17 +93,17 @@ const cancelBooking = async (bookingId: string, userId: string) => {
   );
 
   if (bookingExists.rowCount === 0) {
-    throw new Error("404 Not Found");
+    throw new AppError(404,"Not Found");
   }
 
   if (bookingExists.rows[0].attendee_id !== parseInt(userId)) {
-    throw new Error("403 Forbidden");
+    throw new AppError(403,"Bad request");
   }
   if (bookingExists.rows[0].status !== "confirmed") {
-    throw new Error("409 Conflict: Only confirmed bookings can be canceled");
+    throw new AppError(409,"Only confirmed bookings can be canceled");
   }
   if (new Date(bookingExists.rows[0].date) < new Date()) {
-    throw new Error("400 Bad Request: The Booking date has already passed!");
+    throw new AppError(400,"The Booking date has already passed!");
   }
   await pool.query(
     `

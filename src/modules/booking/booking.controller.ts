@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { Request, Response, NextFunction } from 'express';
 import { bookingService } from "./booking.service";
 
-const createBooking = async (req: Request, res: Response) => {
+const createBooking = async (req: Request, res: Response, Next:NextFunction) => {
   try {
     const userId = req.user?.id;
     
@@ -14,15 +14,12 @@ const createBooking = async (req: Request, res: Response) => {
       data: result.rows[0],
     });
   } catch (error: any) {
-    res.status(500).json({
-      success: false,
-      message: error?.message,
-    });
+    Next(error)
   }
 };
 
 
-const getUserBookings = async (req: Request, res: Response) => {
+const getUserBookings = async (req: Request, res: Response, Next:NextFunction) => {
     try {
         const userId = req.user?.id;
 
@@ -34,14 +31,11 @@ const getUserBookings = async (req: Request, res: Response) => {
             data: result,
         });
     } catch (error: any) {
-        res.status(500).json({
-            success: false,
-            message: error?.message,
-        });
-    }
+    Next(error)
+  }
 };
 
-const cancelBooking = async (req: Request, res: Response) => {
+const cancelBooking = async (req: Request, res: Response, Next:NextFunction) => {
     try {
         const bookingId = req.params.id;
         const userId = req.user?.id;
@@ -49,15 +43,12 @@ const cancelBooking = async (req: Request, res: Response) => {
         const result = await bookingService.cancelBooking(bookingId as string, userId as string);
         res.status(200).json({
             success: true,
-            message: "Booking deleted successfully",
+            message: "Booking cancel successfully",
             data: result.rows[0],
         });
     } catch (error: any) {
-        res.status(500).json({
-            success: false,
-            message: error?.message,
-        });
-    }
+    Next(error)
+  }
 };
 export const bookingController = {
     createBooking,

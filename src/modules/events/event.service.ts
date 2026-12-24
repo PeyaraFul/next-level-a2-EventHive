@@ -1,5 +1,6 @@
 import { pool } from "../../db";
 import { JwtPayload } from "jsonwebtoken";
+import AppError from "../../errors/App.Error";
 
 const createEvent = async (payload: any, userId: string) => {
   const { title, description, category, date, location, total_seats, price } =
@@ -62,7 +63,7 @@ const getSingleEvent = async (payload: JwtPayload) => {
   );
 
   if (result.rowCount === 0) {
-    throw new Error("404: not found event");
+    throw new AppError(404,"Not found event");
   }
   return result;
 };
@@ -76,7 +77,7 @@ const updateEvent = async (payload: JwtPayload, eventId: string) => {
     `, [eventId])
 
   if(eventExist.rowCount ===0){
-    throw new Error('404: Not found Event')
+    throw new AppError(404,'Not found Event')
   }
 
  const fields = [
@@ -90,13 +91,13 @@ const updateEvent = async (payload: JwtPayload, eventId: string) => {
 ];
 
 if (fields.every(value => value === undefined )) {
-  throw new Error("400: At least one property is required");
+  throw new AppError(400,"At least one property is required");
 }
 //  console.log(eventExist)
   const soldSeats = eventExist.rows[0].total_seats - eventExist.rows[0].available_seats
 //   console.log(soldSeats)
 if( total_seats < soldSeats){
-    throw new Error("400: Bad request!")
+    throw new AppError(409,"Bad request!")
 }
   let availableSeats = eventExist.rows[0].available_seats ;
   if(total_seats){
@@ -138,14 +139,14 @@ const deleteEvent = async (eventId: string) => {
   const eventExixt = await pool.query(`
     SELECT * FROM events WHERE id=$1`,[eventId])
     if(eventExixt.rowCount === 0 ){
-      throw new Error('404: not found the event')
+      throw new AppError(404,'Not found the event')
     }
   const confirmBookingExist = await pool.query(`
       SELECT * FROM bookings WHERE event_id = $1 AND status= 'confirmed' `,[eventId])
       // console.log(confirmBookingExist.rowCount)
       
       if(confirmBookingExist.rowCount !==0 ){
-          throw new Error("400: bad request, The event is already booked!")
+          throw new AppError(400,"The event is already booked!")
       }
   const result = await pool.query(
     `

@@ -2,17 +2,18 @@ import bcrypt from "bcryptjs";
 import { pool } from "../../db";
 import jwt from "jsonwebtoken";
 import config from "../../config";
+import AppError from "../../errors/App.Error";
 
 const createUserIntoDB = async (payload: any) => {
   const { name, email, password, role } = payload;
   if(role !== "attendee" && role !== "organizer"){
-      throw  new Error(" 400: Unexpected role")
+      throw  new AppError(400,"Unexpected role")
   }
 
   const emailExist = await pool.query(`
     SELECT * FROM users WHERE email=$1`, [email])
     if(emailExist.rowCount !==0){
-      throw new Error("Email already registered!")
+      throw new AppError(400,"Email already registered!")
     }
   const hassPassword = await bcrypt.hash(password, 10);
   // console.log("hassPassword", hassPassword) ;
@@ -40,12 +41,12 @@ const loginUserIntoDB = async (payload: any) => {
     [email],
   );
   if (user.rowCount === 0) {
-    throw new Error("User not found");
+    throw new AppError(404,"User not found");
   }
   // console.log(user.rows[0].password) ;
   const passwordMatch = await bcrypt.compare(password, user.rows[0].password);
   if (!passwordMatch) {
-    throw new Error("400: invalid email or password");
+    throw new AppError(400,"Invalid email or password");
   }
 
   const jwtPayload = {

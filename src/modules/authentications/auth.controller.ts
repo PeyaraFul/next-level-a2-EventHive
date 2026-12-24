@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { NextFunction, Request, Response } from "express";
 import { authService } from "./auth.service";
 
-const signUP = async (req: Request, res: Response) => {
+const signUP = async (req: Request, res: Response, Next: NextFunction) => {
     try {
         const result = await authService.createUserIntoDB(req.body);
         // console.log("req.body", authService.createUserIntoDB.rows[0]);
@@ -11,15 +11,11 @@ const signUP = async (req: Request, res: Response) => {
             data: result.rows[0]
         });
     } catch (error: any) {
-        res.status(400).json({
-            success: false,
-            message: error?.message ,
-            data: null
-        });
-    }
+    Next(error)
+  }
 };
 
-const login = async (req: Request, res: Response) => {
+const login = async (req: Request, res: Response, Next: NextFunction) => {
     try {
         const result = await authService.loginUserIntoDB(req.body);
         // console.log("req.body", result);
@@ -28,13 +24,9 @@ const login = async (req: Request, res: Response) => {
             message: "Login successful",
             data: result
         });
-    } catch (error:any) {
-        res.status(400).json({
-            success: false,
-            message: error?.message,
-            data: null
-        });
-    }
+    } catch (error: any) {
+    Next(error)
+  }
 };
 
 export const authController = {

@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from "express";
 import jwt, { JwtPayload } from 'jsonwebtoken';
 import { pool } from "../db";
 import config from "../config";
+import AppError from '../errors/App.Error';
 
 
 
@@ -22,13 +23,17 @@ try {
     masseage: "unauthorized"
    })
     } 
-    let token: string = '';
+    let token: string | undefined   ;
     if(authHeaders?.startsWith("Bearer ")){
         token = authHeaders.split(' ')[1]
     } else {
         token = authHeaders ;
     } 
     
+    // Check JWT_SECRET
+      if (!config.JWT_SECRET) {
+        throw new AppError(500,"JWT_SECRET is missing");
+      }
      const decode = jwt.verify(
         token as string,
         `${config.JWT_SECRET}`,
@@ -44,11 +49,11 @@ try {
     )
     // console.log(existUser)
     if(existUser.rowCount === 0){
-        throw new Error ("Invalid Creadintial")
+        throw new AppError (400,"Invalid Creadintial")
     }
     
     
-    req.user = decode ;
+   (req as Request & { user?: JwtPayload }).user = decode;
     if(roles.length && !roles.includes(existUser.rows[0].role) ){
         return res.status(403).json({
          success: false,
@@ -57,7 +62,7 @@ try {
         });
     }
 
-
+next();
     // console.log("token", token) ;
 } catch (error:any) {
     res.status(401).json({
@@ -66,6 +71,6 @@ try {
     })
     
 }
-next();
+
 }
 }

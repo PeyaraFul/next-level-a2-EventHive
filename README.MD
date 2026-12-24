@@ -6,7 +6,7 @@ A RESTful Backend API for managing events and ticket bookings. EventHive provide
 
 - **Live API:** https://a2-eventhive.vercel.app/
 - **GitHub Repository:** https://github.com/PeyaraFul/next-level-a2-EventHive
-- **Interview Video:** [Add your interview video URL]
+- **Interview Video:** https://youtu.be/gG6_hpcC__Q
 
 ## Project Overview
 
@@ -324,7 +324,7 @@ Make sure the PostgreSQL database is accessible from the deployment environment 
 
 **Project Explanation & Technical Interview:**
 
-[interview video URL ]
+https://youtu.be/gG6_hpcC__Q
 
 ## Author
 

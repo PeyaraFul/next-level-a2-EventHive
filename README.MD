@@ -4,8 +4,8 @@ A RESTful Backend API for managing events and ticket bookings. EventHive provide
 
 ## Live Deployment
 
-- **Live API:** https://a2-event-hive-six.vercel.app
-- **GitHub Repository:** [Add your GitHub repository URL]
+- **Live API:** https://a2-eventhive.vercel.app/
+- **GitHub Repository:** https://github.com/PeyaraFul/next-level-a2-EventHive
 - **Interview Video:** [Add your interview video URL]
 
 ## Project Overview
@@ -95,7 +95,7 @@ EventHive/
 └── README.md
 ```
 
-*Note: Adjust the folder structure above to match your actual repository.*
+
 
 ## Installation & Setup
 
@@ -180,7 +180,7 @@ JWT_EXPIRES_IN=7d
 **Base URL:**
 
 ```text
-https://a2-event-hive-six.vercel.app
+https://a2-eventhive.vercel.app/
 ```
 
 All API endpoints should be documented with their exact HTTP methods, paths, access permissions, request bodies, and response formats as specified in the assignment.
@@ -303,25 +303,6 @@ Common errors include:
 - Insufficient available seats.
 - Database and server errors.
 
-## Development Scripts
-
-```bash
-npm run dev
-```
-
-Runs the development server.
-
-```bash
-npm run build
-```
-
-Builds the TypeScript application using tsup.
-
-```bash
-npm start
-```
-
-Runs the compiled production application.
 
 ## Deployment
 
@@ -343,15 +324,14 @@ Make sure the PostgreSQL database is accessible from the deployment environment 
 
 **Project Explanation & Technical Interview:**
 
-[Add your interview video URL here]
+[interview video URL ]
 
 ## Author
 
-**Developer:** Add your name
+**Developer:** akash 
 
-**GitHub:** Add your GitHub profile URL
+https://github.com/PeyaraFul/
 
-**Project:** EventHive – Event Management & Ticket Booking API
 
 ---
 
